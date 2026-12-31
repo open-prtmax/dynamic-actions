@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/sw-aiot"
   repository_id: 1094647129
-  sha: "93c106813b0a40a255a7b5cab5e85d429d1f3758"
+  sha: "6493c5766cc378ee5b087b2ff9364c6e192476c6"
   ref_type: "branch"
-  ref_name: "main"
-  run_id: 52919486792
+  ref_name: "chore/migrate-dyn-actions-open-prtmax"
+  run_id: 52919472076
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#11)"
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T06:56:13Z"
+  created_at: "2026-12-31T06:56:17Z"
