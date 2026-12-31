@@ -1,254 +1,253 @@
-name: "[labeldesktop] CI"
-
-on:
+name: '[labeldesktop] CI'
+'on':
   push:
     branches:
-      - "**"
-
+    - '**'
 concurrency:
   group: labeldesktop-ci-${{ github.ref }}
   cancel-in-progress: true
-
 env:
-  FLUTTER_VERSION: "3.38.7"
+  FLUTTER_VERSION: 3.38.7
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
+  dyn-select-macos-runner:
+    name: Select macOS Runner
+    runs-on: ubuntu-slim
+    timeout-minutes: 2
+    outputs:
+      use-self-hosted: ${{ steps.select.outputs.use-self-hosted }}
+      self-hosted-runs-on: ${{ steps.select.outputs.self-hosted-runs-on }}
+      selected: ${{ steps.select.outputs.selected }}
+    steps:
+    - id: select
+      uses: repotea-workspace/kangumi/github-actions/select-runner@main
+      with:
+        org: ${{ github.repository_owner }}
+        token: ${{ secrets.RUNNER_PROBE_TOKEN }}
+        prefer: '["self-hosted","macOS","ARM64","fern"]'
+        fallback: macos-latest
+        mode: online
   analyze:
     name: Analyze
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v6
-      - name: Checkout source
-        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
-        with:
-          repository: prtmax/labeldesktop
-          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+    - uses: actions/checkout@v6
+    - name: Checkout source
+      uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+      with:
+        repository: prtmax/labeldesktop
+        token: ${{ secrets.GH_TOKEN_0XFE10 }}
+    - name: Setup Flutter SDK
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+    - name: Configure git credentials
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
+      run: 'set -euo pipefail
 
-      - name: Setup Flutter SDK
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+        git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
 
-      - name: Configure git credentials
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
-        run: |
-          set -euo pipefail
-          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+        '
+    - name: Install dependencies and generate locales
+      shell: bash
+      run: 'set -euo pipefail
 
-      - name: Install dependencies and generate locales
-        shell: bash
-        run: |
-          set -euo pipefail
-          flutter --version
-          flutter pub get
-          dart run fxusql:setup
-          dart pub global activate get_cli
-          dart pub global run get_cli:get generate locales assets/locales
+        flutter --version
 
-      - name: Analyze
-        shell: bash
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        flutter pub get
 
+        dart run fxusql:setup
+
+        dart pub global activate get_cli
+
+        dart pub global run get_cli:get generate locales assets/locales
+
+        '
+    - name: Analyze
+      shell: bash
+      run: flutter analyze --no-fatal-infos --no-fatal-warnings
   build-windows:
     name: Build & Package (Windows)
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
-      - name: Checkout source
-        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
-        with:
-          repository: prtmax/labeldesktop
-          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+    - uses: actions/checkout@v6
+    - name: Checkout source
+      uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+      with:
+        repository: prtmax/labeldesktop
+        token: ${{ secrets.GH_TOKEN_0XFE10 }}
+    - name: Setup Flutter SDK
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+    - name: Setup Rust
+      uses: dtolnay/rust-toolchain@stable
+    - name: Configure git credentials
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
+      run: 'set -euo pipefail
 
-      - name: Setup Flutter SDK
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+        git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
 
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        '
+    - name: Install dependencies and generate locales
+      shell: bash
+      run: 'set -euo pipefail
 
-      - name: Configure git credentials
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
-        run: |
-          set -euo pipefail
-          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+        flutter --version
 
-      - name: Install dependencies and generate locales
-        shell: bash
-        run: |
-          set -euo pipefail
-          flutter --version
-          rustc --version
-          cargo --version
-          flutter pub get
-          dart run fxusql:setup
-          dart pub global activate get_cli
-          dart pub global run get_cli:get generate locales assets/locales
+        rustc --version
 
-      - name: Build Windows release
-        shell: bash
-        env:
-          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
-        run: flutter build windows --release --no-tree-shake-icons
+        cargo --version
 
-      - name: Bundle Windows runtime DLLs
-        shell: bash
-        run: bash scripts/after-build.sh
+        flutter pub get
 
-      - name: Compile Inno Setup installer
-        uses: Minionguyjpro/Inno-Setup-Action@v1.3.0
-        with:
-          path: labeldesktop.iss
-          options: |
-            /O+
-            /DMyBaseFilename=labelexpert-ci-windows-x64-setup
+        dart run fxusql:setup
 
-      - name: Package and verify Windows artifacts
-        shell: bash
-        run: bash scripts/package-windows.sh ci
+        dart pub global activate get_cli
 
+        dart pub global run get_cli:get generate locales assets/locales
+
+        '
+    - name: Build Windows release
+      shell: bash
+      env:
+        CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+      run: flutter build windows --release --no-tree-shake-icons
+    - name: Bundle Windows runtime DLLs
+      shell: bash
+      run: bash scripts/after-build.sh
+    - name: Compile Inno Setup installer
+      uses: Minionguyjpro/Inno-Setup-Action@v1.3.0
+      with:
+        path: labeldesktop.iss
+        options: '/O+
+
+          /DMyBaseFilename=labelexpert-ci-windows-x64-setup
+
+          '
+    - name: Package and verify Windows artifacts
+      shell: bash
+      run: bash scripts/package-windows.sh ci
   build-macos:
     name: Build & Package (macOS)
-    runs-on: macos-latest
+    runs-on: ${{ needs.dyn-select-macos-runner.outputs.use-self-hosted == 'true' && fromJson(needs.dyn-select-macos-runner.outputs.self-hosted-runs-on) || 'macos-latest' }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
-      - name: Checkout source
-        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
-        with:
-          repository: prtmax/labeldesktop
-          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+    - uses: actions/checkout@v6
+    - name: Checkout source
+      uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+      with:
+        repository: prtmax/labeldesktop
+        token: ${{ secrets.GH_TOKEN_0XFE10 }}
+    - name: Setup Flutter SDK
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+    - name: Setup Rust
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: aarch64-apple-darwin,x86_64-apple-darwin
+    - name: Configure git credentials
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
+      run: 'set -euo pipefail
 
-      - name: Setup Flutter SDK
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+        git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
 
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
+        '
+    - name: Install dependencies and generate locales
+      shell: bash
+      run: 'set -euo pipefail
 
-      - name: Configure git credentials
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
-        run: |
-          set -euo pipefail
-          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+        flutter --version
 
-      - name: Install dependencies and generate locales
-        shell: bash
-        run: |
-          set -euo pipefail
-          flutter --version
-          rustc --version
-          cargo --version
-          flutter pub get
-          dart run fxusql:setup
-          dart pub global activate get_cli
-          dart pub global run get_cli:get generate locales assets/locales
+        rustc --version
 
-      - name: Build macOS release (ad-hoc signed)
-        shell: bash
-        run: |
-          set -euo pipefail
-          flutter build macos --release --config-only --no-tree-shake-icons
-          xcodebuild \
-            -workspace macos/Runner.xcworkspace \
-            -scheme Runner \
-            -configuration Release \
-            -derivedDataPath build/macos \
-            OBJROOT="$(pwd)/build/macos/Build/Intermediates.noindex" \
-            SYMROOT="$(pwd)/build/macos/Build/Products" \
-            TREE_SHAKE_ICONS=false \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM="" \
-            PROVISIONING_PROFILE_SPECIFIER="" \
-            build
+        cargo --version
 
-      - name: Package and verify macOS DMG
-        shell: bash
-        run: bash scripts/package-macos.sh ci
+        flutter pub get
 
+        dart run fxusql:setup
+
+        dart pub global activate get_cli
+
+        dart pub global run get_cli:get generate locales assets/locales
+
+        '
+    - name: Build macOS release (ad-hoc signed)
+      shell: bash
+      run: "set -euo pipefail\nflutter build macos --release --config-only --no-tree-shake-icons\nxcodebuild \\\n  -workspace macos/Runner.xcworkspace \\\n  -scheme Runner \\\n  -configuration Release \\\n  -derivedDataPath build/macos \\\n  OBJROOT=\"$(pwd)/build/macos/Build/Intermediates.noindex\" \\\n  SYMROOT=\"$(pwd)/build/macos/Build/Products\" \\\n  TREE_SHAKE_ICONS=false \\\n  CODE_SIGNING_ALLOWED=NO \\\n  CODE_SIGNING_REQUIRED=NO \\\n  CODE_SIGN_IDENTITY=\"\" \\\n  DEVELOPMENT_TEAM=\"\" \\\n  PROVISIONING_PROFILE_SPECIFIER=\"\" \\\n  build\n"
+    - name: Package and verify macOS DMG
+      shell: bash
+      run: bash scripts/package-macos.sh ci
+    needs:
+    - dyn-select-macos-runner
   build-linux:
     name: Build & Package (Linux)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
-      - name: Checkout source
-        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
-        with:
-          repository: prtmax/labeldesktop
-          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+    - uses: actions/checkout@v6
+    - name: Checkout source
+      uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+      with:
+        repository: prtmax/labeldesktop
+        token: ${{ secrets.GH_TOKEN_0XFE10 }}
+    - name: Install Linux desktop build dependencies
+      shell: bash
+      run: "set -euo pipefail\nsudo apt-get update\nsudo apt-get install -y --no-install-recommends \\\n  clang \\\n  lld \\\n  cmake \\\n  ninja-build \\\n  pkg-config \\\n  libgtk-3-dev \\\n  liblzma-dev \\\n  libkeybinder-3.0-dev \\\n  libcups2-dev\n"
+    - name: Setup Flutter SDK
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+    - name: Setup Rust
+      uses: dtolnay/rust-toolchain@stable
+    - name: Configure git credentials
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
+      run: 'set -euo pipefail
 
-      - name: Install Linux desktop build dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            clang \
-            lld \
-            cmake \
-            ninja-build \
-            pkg-config \
-            libgtk-3-dev \
-            liblzma-dev \
-            libkeybinder-3.0-dev \
-            libcups2-dev
+        git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
 
-      - name: Setup Flutter SDK
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+        '
+    - name: Install dependencies and generate locales
+      shell: bash
+      run: 'set -euo pipefail
 
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        flutter --version
 
-      - name: Configure git credentials
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
-        run: |
-          set -euo pipefail
-          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+        rustc --version
 
-      - name: Install dependencies and generate locales
-        shell: bash
-        run: |
-          set -euo pipefail
-          flutter --version
-          rustc --version
-          cargo --version
-          flutter pub get
-          dart run fxusql:setup
-          dart pub global activate get_cli
-          dart pub global run get_cli:get generate locales assets/locales
+        cargo --version
 
-      - name: Build Linux release
-        shell: bash
-        run: flutter build linux --release --no-tree-shake-icons
+        flutter pub get
 
-      - name: Package and verify Linux tarball
-        shell: bash
-        run: bash scripts/package-linux.sh ci
+        dart run fxusql:setup
+
+        dart pub global activate get_cli
+
+        dart pub global run get_cli:get generate locales assets/locales
+
+        '
+    - name: Build Linux release
+      shell: bash
+      run: flutter build linux --release --no-tree-shake-icons
+    - name: Package and verify Linux tarball
+      shell: bash
+      run: bash scripts/package-linux.sh ci
