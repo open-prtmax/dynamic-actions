@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/orion"
   repository_id: 1329504130
-  sha: "3850194cfe067332ec75e88450854558b9f4fde3"
+  sha: "dee12d6167c5089bb063076b5be36c7d5d2673cd"
   ref_type: "branch"
-  ref_name: "codex/dialog-confirm-foreground"
-  run_id: 52936940421
+  ref_name: "main"
+  run_id: 52947706567
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(widgets): \u7edf\u4e00 OrnDialog \u666e\u901a\u786e\u8ba4\u6309\u94ae\u7684\u4e3b\u9898\u8272\u80cc\u666f\u548c\u6587\u5b57\u989c\u8272"
+  message: "fix(widgets): unify standard OrnDialog confirmation button colors (#1527)\n\nUse the theme surface color for normal confirmation text and allow an explicit foreground override. Preserve cancel and destructive actions."
   authors: ["chenanshun"]
 dispatch:
-  created_at: "2026-12-31T09:08:43Z"
+  created_at: "2026-12-31T10:25:33Z"
