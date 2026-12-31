@@ -1,0 +1,52 @@
+name: '[metaprint] CI'
+
+on:
+  push:
+    branches: ['**']
+
+concurrency:
+  group: metaprint-ci-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  compile:
+    name: Compile Flutter debug bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/metaprint
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.38.7'
+
+      - name: Sync shared assets
+        run: sh scripts/sync-assets.sh
+
+      - name: Resolve Flutter dependencies
+        working-directory: apps/flutter
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.GH_TOKEN_0XFE10 }}@github.com/.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/
+        run: flutter pub get
+
+      - name: Generate locales
+        working-directory: apps/flutter
+        run: |
+          dart pub global activate get_cli
+          dart pub global run get_cli:get generate locales assets/locales
+
+      - name: Compile debug bundle
+        working-directory: apps/flutter
+        run: flutter build bundle --debug --no-pub
