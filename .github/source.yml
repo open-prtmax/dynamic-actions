@@ -1,0 +1,17 @@
+schema_version: 2
+source:
+  repository: "prtmax/cosmos"
+  repository_id: 1329498630
+  sha: "a63033707a02cec43a07b05b0fc63e99333e6c66"
+  ref_type: "branch"
+  ref_name: "chore/migrate-dyn-actions-open-prtmax"
+  run_id: 52919311967
+  run_attempt: 1
+  workflow: ".github/workflows/trigger-branch.yml"
+execution_repository: "open-prtmax/dynamic-actions"
+policy: null
+commit:
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  authors: ["0xfe10"]
+dispatch:
+  created_at: "2026-12-31T06:54:52Z"

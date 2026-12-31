@@ -1,0 +1,403 @@
+name: "[cosmos] Production"
+
+on:
+  push:
+    tags:
+      - "v*"
+
+env:
+  DOCKER_REGISTRY: ghcr.io
+  DOCKER_REGISTRY_ALI: registry.cn-hongkong.aliyuncs.com
+  DOCKER_REGISTRY_ALI_VPC: registry-vpc.cn-hongkong.aliyuncs.com
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  api:
+    name: API Checks
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgres://postgres:ci-postgres-only@127.0.0.1:5432/mercury?sslmode=disable
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_DB: mercury
+          POSTGRES_PASSWORD: ci-postgres-only
+          POSTGRES_USER: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mercury"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - name: Check out workflow metadata
+        uses: actions/checkout@v7
+      - name: Check out Cosmos
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/cosmos
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+          submodules: true
+      - name: Record Orion catalog provenance
+        run: echo "ORION_COMMIT=$(git rev-parse HEAD:orion)" >> "$GITHUB_ENV"
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: .go-version
+          cache-dependency-path: solar/**/go.sum
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: Set up Just
+        uses: taiki-e/install-action@just
+      - name: Install API dependencies
+        run: |
+          just --justfile solar/mercury/Justfile bootstrap
+          cd tools/openapi-compat && go mod download
+      - name: Check native contracts
+        run: just --justfile fornax/dalim/Justfile check
+      - name: Check API formatting and static analysis
+        run: |
+          just --justfile solar/mercury/Justfile format-check
+          just --justfile solar/mercury/Justfile lint
+          just --justfile solar/mercury/Justfile staticcheck
+      - name: Run API unit and race tests
+        run: just test-go
+      - name: Check OpenAPI compatibility
+        run: just openapi-compat
+      - name: Run migrations and PostgreSQL integration tests
+        env:
+          MERCURY_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: just migrate && just test-db
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Build API image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: mercury
+          build-args: ORION_COMMIT=${{ env.ORION_COMMIT }}
+          push: false
+          cache-from: type=gha,scope=mercury-worker
+          cache-to: type=gha,mode=max,scope=mercury-worker
+      - name: Build Worker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: worker
+          build-args: ORION_COMMIT=${{ env.ORION_COMMIT }}
+          push: false
+          cache-from: type=gha,scope=mercury-worker
+          cache-to: type=gha,mode=max,scope=mercury-worker
+
+  admin:
+    name: Admin Checks
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgres://postgres:ci-postgres-only@127.0.0.1:5432/mercury?sslmode=disable
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_DB: mercury
+          POSTGRES_PASSWORD: ci-postgres-only
+          POSTGRES_USER: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mercury"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - name: Check out workflow metadata
+        uses: actions/checkout@v7
+      - name: Check out Cosmos
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/cosmos
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+          submodules: recursive
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
+      - name: Resolve locked Cosmos tools
+        run: dart pub get --enforce-lockfile --directory tools/cosmos_build
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: .go-version
+          cache-dependency-path: solar/**/go.sum
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          package_json_file: lyra/package.json
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: lyra/pnpm-lock.yaml
+      - name: Set up Just
+        uses: taiki-e/install-action@just
+      - name: Install admin and test API dependencies
+        run: |
+          just --justfile lyra/Justfile bootstrap
+          just --justfile solar/mercury/Justfile bootstrap
+      - name: Check Cosmos Dart tools
+        working-directory: tools/cosmos_build
+        run: |
+          dart format --output=none --set-exit-if-changed .
+          dart analyze
+          dart test
+      - name: Check admin formatting
+        run: just --justfile lyra/Justfile format-check
+      - name: Lint admin
+        run: just --justfile lyra/Justfile lint
+      - name: Check admin types
+        run: just --justfile lyra/Justfile typecheck
+      - name: Run admin unit tests
+        run: just --justfile lyra/Justfile test
+      - name: Check generated platform API client
+        run: just generate-check platform
+      - name: Bundle template editor
+        uses: ./.github/actions/bundle-template-editor
+        with:
+          github-token: ${{ secrets.GH_TOKEN_0XFE10 }}
+      - name: Build admin production assets
+        run: pnpm --dir lyra build
+      - name: Install Playwright Chromium
+        run: pnpm --dir lyra --filter @cosmos/vega exec playwright install --with-deps chromium
+      - name: Test bundled template editor in Chromium
+        env:
+          VEGA_E2E_BUILT: "1"
+        run: pnpm --dir lyra --filter @cosmos/vega test:e2e template-editor.spec.ts
+      - name: Prepare browser E2E database
+        run: docker exec "${{ job.services.postgres.id }}" createdb -U postgres mercury_browser_e2e
+      - name: Mercury and Vega browser E2E
+        env:
+          APP_ENVIRONMENT: Test
+          CORS_ALLOWED_ORIGINS: http://127.0.0.1:4173
+          DATABASE_URL: postgres://postgres:ci-postgres-only@127.0.0.1:5432/mercury_browser_e2e?sslmode=disable
+          MERCURY_BOOTSTRAP_PASSWORD: browser-e2e-password
+          MERCURY_E2E_EMAIL: browser-e2e@example.com
+          MERCURY_E2E_PASSWORD: browser-e2e-password
+          MERCURY_E2E_REAL: "1"
+          MERCURY_OBJECT_STORE_DIR: /tmp/mercury-e2e-objects
+          MERCURY_OBJECT_STORE_PUBLIC_BASE: http://127.0.0.1:4190
+          MERCURY_PROXY_URL: http://127.0.0.1:3000
+        run: |
+          just migrate
+          just --justfile solar/mercury/Justfile bootstrap-admin --email "$MERCURY_E2E_EMAIL" --display-name Browser-E2E --reason browser-e2e-setup --request-id "50000000-0000-4000-8000-000000000001"
+          mkdir -p "$MERCURY_OBJECT_STORE_DIR"
+          dart run tools/cosmos_build/bin/serve_directory_objects.dart "$MERCURY_OBJECT_STORE_DIR" 4190 >mercury-objects-e2e.log 2>&1 &
+          object_pid=$!
+          just run-api >mercury-e2e.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null || true; kill "$object_pid" 2>/dev/null || true; wait "$object_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 100); do
+            curl --fail --silent http://127.0.0.1:3001/health/ready >/dev/null && break
+            kill -0 "$api_pid" 2>/dev/null || { cat mercury-e2e.log; exit 1; }
+            sleep 0.1
+          done
+          curl --fail --silent http://127.0.0.1:3001/health/ready >/dev/null || { cat mercury-e2e.log; exit 1; }
+          pnpm --dir lyra --filter @cosmos/vega test:e2e --grep "real Mercury|listing uploads retain multipart bytes|App legal documents edit saved content|App management keeps real release selection"
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Build Vega image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: vega
+          push: false
+          cache-from: type=gha,scope=vega
+          cache-to: type=gha,mode=max,scope=vega
+
+  android:
+    name: Android Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out workflow metadata
+        uses: actions/checkout@v7
+      - name: Check out Cosmos
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/cosmos
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+          submodules: recursive
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: .go-version
+          cache-dependency-path: solar/**/go.sum
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+          cache: true
+      - name: Set up Just
+        uses: taiki-e/install-action@just
+      - name: Install FVM
+        run: dart pub global activate fvm 4.1.2
+      - name: Install Orion dependencies
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: "!gh auth git-credential"
+        run: |
+          cd orion
+          fvm install
+          fvm flutter --version
+          fvm dart pub --directory tools/rigel_build get --enforce-lockfile
+          fvm flutter pub get --enforce-lockfile
+          fvm dart pub --directory tools/tonik get --enforce-lockfile
+          fvm dart run tools/rigel_build/bin/verify_local_resources.dart
+      - name: Check Orion formatting and static analysis
+        run: |
+          cd orion
+          fvm dart run tools/rigel_build/bin/develop.dart format-check
+          fvm dart run tools/rigel_build/bin/develop.dart analyze
+      - name: Run Orion assembly and Flutter tests
+        run: just --justfile orion/Justfile test
+      - name: Resolve locked Cosmos generation tools
+        run: dart pub get --enforce-lockfile --directory tools/cosmos_build
+      - name: Install runtime API contract dependencies
+        run: just --justfile solar/mercury/Justfile bootstrap
+      - name: Check generated runtime API client
+        run: just generate-check runtime
+      - name: Build Android APK
+        run: cd orion/apps/rigel && fvm flutter build apk --debug --no-pub
+
+  # iOS Checks are temporarily disabled at the project owner's request.
+  # Restore this job and its deployment dependency after fixing printer SDK
+  # simulator linking (AYPrinter / BleHelper). A green CI does not validate iOS.
+  # ios:
+  #   name: iOS Checks
+  #   runs-on: macos-latest
+  #   steps:
+  #     - name: Check out workflow metadata
+  #       uses: actions/checkout@v7
+  #     - name: Check out Cosmos
+  #       uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+  #       with:
+  #         repository: prtmax/cosmos
+  #         token: ${{ secrets.GH_TOKEN_0XFE10 }}
+  #         submodules: recursive
+  #     - name: Set up Flutter
+  #       uses: subosito/flutter-action@v2
+  #       with:
+  #         channel: stable
+  #         flutter-version: 3.47.2
+  #         cache: true
+  #     - name: Set up Just
+  #       uses: taiki-e/install-action@just
+  #     - name: Install FVM
+  #       run: dart pub global activate fvm 4.1.2
+  #     - name: Install Orion dependencies
+  #       env:
+  #         GH_TOKEN: ${{ secrets.GH_TOKEN_0XFE10 }}
+  #         GIT_CONFIG_COUNT: "1"
+  #         GIT_CONFIG_KEY_0: credential.https://github.com.helper
+  #         GIT_CONFIG_VALUE_0: "!gh auth git-credential"
+  #       run: just --justfile orion/Justfile bootstrap
+  #     - name: Check Orion
+  #       run: just --justfile orion/Justfile check
+  #     - name: Build iOS simulator app
+  #       run: cd orion/apps/rigel && fvm flutter build ios --simulator --no-codesign --no-pub
+
+  build-and-deploy:
+    name: Build Production Images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Checkout
+        id: checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/cosmos
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+          submodules: recursive
+          source_context: "true"
+      - name: Record Orion catalog provenance
+        run: echo "ORION_COMMIT=$(git rev-parse HEAD:orion)" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.DOCKER_REGISTRY }}
+          username: '0xfe10'
+          password: ${{ secrets.GH_TOKEN_0XFE10 }}
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.DOCKER_REGISTRY_ALI }}
+          username: ${{ secrets.CR_ALI_USERNAME_PUNCHX }}
+          password: ${{ secrets.CR_ALI_PASSWORD_PUNCHX }}
+      - name: Build and push image
+        id: mercury_image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: mercury
+          build-args: ORION_COMMIT=${{ env.ORION_COMMIT }}
+          push: true
+          provenance: false
+          sbom: false
+          labels: ${{ steps.checkout.outputs.oci_labels }}
+          tags: |
+            ${{ env.DOCKER_REGISTRY }}/${{ env.SOURCE_REPO }}/cosmos-mercury:${{ env.SOURCE_TAG }}
+            ${{ env.DOCKER_REGISTRY }}/${{ env.SOURCE_REPO }}/cosmos-mercury:sha-${{ env.SHORT_SHA }}
+            ${{ env.DOCKER_REGISTRY }}/${{ env.SOURCE_REPO }}/cosmos-mercury:latest
+            ${{ env.DOCKER_REGISTRY_ALI }}/xoohub/${{ env.REPO_NAME }}_cosmos-mercury:${{ env.SOURCE_TAG }}
+            ${{ env.DOCKER_REGISTRY_ALI }}/xoohub/${{ env.REPO_NAME }}_cosmos-mercury:sha-${{ env.SHORT_SHA }}
+            ${{ env.DOCKER_REGISTRY_ALI }}/xoohub/${{ env.REPO_NAME }}_cosmos-mercury:latest
+      - name: Build and push worker image
+        id: worker_image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: worker
+          build-args: ORION_COMMIT=${{ env.ORION_COMMIT }}
+          push: true
+          provenance: false
+          sbom: false
+          labels: ${{ steps.checkout.outputs.oci_labels }}
+          tags: |
+            ${{ env.DOCKER_REGISTRY }}/${{ env.SOURCE_REPO }}/cosmos-mercury-worker:${{ env.SOURCE_TAG }}
+            ${{ env.DOCKER_REGISTRY }}/${{ env.SOURCE_REPO }}/cosmos-mercury-worker:sha-${{ env.SHORT_SHA }}
+            ${{ env.DOCKER_REGISTRY }}/${{ env.SOURCE_REPO }}/cosmos-mercury-worker:latest
+            ${{ env.DOCKER_REGISTRY_ALI }}/xoohub/${{ env.REPO_NAME }}_cosmos-mercury-worker:${{ env.SOURCE_TAG }}
+            ${{ env.DOCKER_REGISTRY_ALI }}/xoohub/${{ env.REPO_NAME }}_cosmos-mercury-worker:sha-${{ env.SHORT_SHA }}
+            ${{ env.DOCKER_REGISTRY_ALI }}/xoohub/${{ env.REPO_NAME }}_cosmos-mercury-worker:latest
+      - name: Bundle template editor
+        uses: ./.github/actions/bundle-template-editor
+        with:
+          github-token: ${{ secrets.GH_TOKEN_0XFE10 }}
+      - name: Build and push Vega image
+        id: vega_image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: vega
+          push: true
+          provenance: false
+          sbom: false
+          labels: ${{ steps.checkout.outputs.oci_labels }}
+          build-args: |
+            MERCURY_UPSTREAM=https://mercury.cosmos.iprtapp.com
+          tags: |
+            ${{ env.DOCKER_REGISTRY }}/${{ env.SOURCE_REPO }}/cosmos-vega:${{ env.SOURCE_TAG }}
+            ${{ env.DOCKER_REGISTRY }}/${{ env.SOURCE_REPO }}/cosmos-vega:sha-${{ env.SHORT_SHA }}
+            ${{ env.DOCKER_REGISTRY }}/${{ env.SOURCE_REPO }}/cosmos-vega:latest
+            ${{ env.DOCKER_REGISTRY_ALI }}/xoohub/${{ env.REPO_NAME }}_cosmos-vega:${{ env.SOURCE_TAG }}
+            ${{ env.DOCKER_REGISTRY_ALI }}/xoohub/${{ env.REPO_NAME }}_cosmos-vega:sha-${{ env.SHORT_SHA }}
+            ${{ env.DOCKER_REGISTRY_ALI }}/xoohub/${{ env.REPO_NAME }}_cosmos-vega:latest
