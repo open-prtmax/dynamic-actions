@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/xusql"
   repository_id: 975844884
-  sha: "d5ae52aa8387bb9c61e4498637fc28d4be82299e"
+  sha: "6498115ec0002eddeb69cd9a222dae3ff8fa740d"
   ref_type: "branch"
-  ref_name: "main"
-  run_id: 52925473120
+  ref_name: "fix/checkout-v7-sha256"
+  run_id: 52925455479
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(ci): upgrade actions/checkout to v7 for SHA-256 execution repo (#17)"
+  message: "fix(ci): upgrade actions/checkout to v7 for SHA-256 execution repo"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T07:42:50Z"
+  created_at: "2026-12-31T07:42:52Z"
