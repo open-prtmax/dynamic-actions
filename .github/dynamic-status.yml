@@ -1,0 +1,39 @@
+schema_version: 1
+execution_repository: open-prtmax/dynamic-actions
+sources: {}
+credential_groups:
+  default:
+    owners:
+    - prtmax
+    secret_name: GH_TOKEN_0XFE10
+source_reporting:
+  - prtmax/494ServiceSimulator
+  - prtmax/Image-review
+  - prtmax/aiprint
+  - prtmax/aiyinid
+  - prtmax/asr
+  - prtmax/aynguide
+  - prtmax/aynhub
+  - prtmax/byteone
+  - prtmax/colorful-engine
+  - prtmax/coreprint-server
+  - prtmax/cosmos
+  - prtmax/guestkey
+  - prtmax/hwtool
+  - prtmax/knowledge
+  - prtmax/labeldesktop
+  - prtmax/labelix
+  - prtmax/metaprint
+  - prtmax/moar
+  - prtmax/onestore
+  - prtmax/openapps
+  - prtmax/opsforge
+  - prtmax/orion
+  - prtmax/psdk
+  - prtmax/qurator
+  - prtmax/sidecar
+  - prtmax/sw-aiot
+  - prtmax/wiot
+  - prtmax/xprint
+  - prtmax/xusql
+  - prtmax/yinmai
