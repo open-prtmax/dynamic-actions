@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/xusql"
   repository_id: 975844884
-  sha: "c2805dd487f64dce676b67bc36b735df163ea22e"
-  ref_type: "branch"
-  ref_name: "chore/migrate-release-host-open-prtmax"
-  run_id: 52925114786
+  sha: "548bbf09fb35410c2847aa61e87636d466bb30ef"
+  ref_type: "tag"
+  ref_name: "v0.0.24"
+  run_id: 52925150696
   run_attempt: 1
-  workflow: ".github/workflows/trigger-branch.yml"
+  workflow: ".github/workflows/trigger-tag.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(setup): download xusql v0.0.24 from open-prtmax/dynamic-actions"
+  message: "chore(setup): download xusql v0.0.24 from open-prtmax/dynamic-actions (#16)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T07:40:09Z"
+  created_at: "2026-12-31T07:40:18Z"
