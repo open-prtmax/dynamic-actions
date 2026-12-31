@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/labeldesktop"
   repository_id: 925943040
-  sha: "13ecbab53e47489f3ded02b7872ce2b207a5a37f"
+  sha: "cbb66b881fc7b87af4838a7d4df8a2c07446d026"
   ref_type: "branch"
-  ref_name: "chore/upgrade-flutter-3.47.2"
-  run_id: 52942200471
+  ref_name: "main"
+  run_id: 52948634740
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(linux): bundle the SQL runtime and tolerate missing font enumeration\n\nCloses #38\n\nRefs #39"
+  message: "chore(sdk): upgrade Flutter to 3.47.2 and target macOS 12 for Xcode 27.3 (#34)\n\nRetain CocoaPods for SAMKeychain, verify macOS disk images, bundle the Linux SQL runtime, handle missing Linux font enumeration and update desktop regression tests.\n\nCloses #25\nCloses #26\nCloses #27\nCloses #28\nCloses #29\nCloses #30\nCloses #31\nCloses #32\nCloses #36\nCloses #38"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T09:46:37Z"
+  created_at: "2026-12-31T10:32:22Z"
