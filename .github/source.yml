@@ -1,0 +1,17 @@
+schema_version: 2
+source:
+  repository: "prtmax/labelix"
+  repository_id: 1110430942
+  sha: "ebffcb2b0e260249a0044aebf5b0aa5a3546334e"
+  ref_type: "branch"
+  ref_name: "chore/migrate-dyn-actions-open-prtmax"
+  run_id: 52919360937
+  run_attempt: 1
+  workflow: ".github/workflows/trigger-branch.yml"
+execution_repository: "open-prtmax/dynamic-actions"
+policy: null
+commit:
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  authors: ["0xfe10"]
+dispatch:
+  created_at: "2026-12-31T06:55:27Z"
