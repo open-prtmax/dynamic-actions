@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/metaprint"
   repository_id: 925941951
-  sha: "fe50ba342b54b6891c0d3635a5b99a6c8947b2b7"
+  sha: "07b4f777480cb0f917b5db3411eb8d705ce16bb1"
   ref_type: "branch"
   ref_name: "test/apple-cross-spike"
-  run_id: 52926099534
+  run_id: 52926102746
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#235)"
+  message: "test(ci): spike apple-cross-action for metaprint iOS"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T07:47:51Z"
+  created_at: "2026-12-31T07:47:55Z"
