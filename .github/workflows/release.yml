@@ -7,7 +7,7 @@ concurrency:
   group: labeldesktop-release-${{ github.ref }}
   cancel-in-progress: false
 env:
-  FLUTTER_VERSION: 3.38.7
+  FLUTTER_VERSION: 3.47.2
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
   dyn-select-macos-runner:

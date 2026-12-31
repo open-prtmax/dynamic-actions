@@ -7,7 +7,7 @@ concurrency:
   group: labeldesktop-ci-${{ github.ref }}
   cancel-in-progress: true
 env:
-  FLUTTER_VERSION: 3.38.7
+  FLUTTER_VERSION: 3.47.2
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
   dyn-select-macos-runner:
@@ -192,7 +192,7 @@ jobs:
       run: "set -euo pipefail\nflutter build macos --release --config-only --no-tree-shake-icons\nxcodebuild \\\n  -workspace macos/Runner.xcworkspace \\\n  -scheme Runner \\\n  -configuration Release \\\n  -derivedDataPath build/macos \\\n  OBJROOT=\"$(pwd)/build/macos/Build/Intermediates.noindex\" \\\n  SYMROOT=\"$(pwd)/build/macos/Build/Products\" \\\n  TREE_SHAKE_ICONS=false \\\n  CODE_SIGNING_ALLOWED=NO \\\n  CODE_SIGNING_REQUIRED=NO \\\n  CODE_SIGN_IDENTITY=\"\" \\\n  DEVELOPMENT_TEAM=\"\" \\\n  PROVISIONING_PROFILE_SPECIFIER=\"\" \\\n  build\n"
     - name: Package and verify macOS DMG
       shell: bash
-      run: bash scripts/package-macos.sh ci
+      run: "set -euo pipefail\nif [[ -n \"$(find build/macos/Build/Products/Release/*.app -name objective_c.framework -print -quit)\" ]]; then\n  echo 'Unexpected objective_c.framework in macOS app' >&2\n  exit 1\nfi\nbash scripts/package-macos.sh ci\nhdiutil verify dist/labelexpert-ci-macos.dmg\n"
     needs:
     - dyn-select-macos-runner
   build-linux:
