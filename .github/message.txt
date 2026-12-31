@@ -1,1 +1,1 @@
-chore(ci): migrate dynamic-actions owner to open-prtmax
+chore(ci): migrate dynamic-actions owner to open-prtmax (#19)
