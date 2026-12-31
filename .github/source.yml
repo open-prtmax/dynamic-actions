@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/opsforge"
   repository_id: 1043611710
-  sha: "1500b4cced4f52a3f4a40edf6f7e037f09e8c785"
+  sha: "ec132d3415ae0f3fa2ab66716b02ad6c3a7f201b"
   ref_type: "branch"
-  ref_name: "main"
-  run_id: 52930749286
+  ref_name: "ao/prtmax-2353-document-mirrors"
+  run_id: 52944014305
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "ops(mirror-acr): mirror Pagify 0.0.5 to Shenzhen ACR (#37)"
+  message: "ops(mirror-acr): mirror Gotenberg and ONLYOFFICE DocumentServer to Shenzhen"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T08:23:14Z"
+  created_at: "2026-12-31T09:59:27Z"
