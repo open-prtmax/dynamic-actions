@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/metaprint"
   repository_id: 925941951
-  sha: "b4b81abeb1b45de58288a8da5b94618b599599fd"
+  sha: "fe50ba342b54b6891c0d3635a5b99a6c8947b2b7"
   ref_type: "branch"
-  ref_name: "chore/migrate-dyn-actions-open-prtmax"
-  run_id: 52919403180
+  ref_name: "main"
+  run_id: 52919417840
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#235)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T06:55:44Z"
+  created_at: "2026-12-31T06:55:52Z"
