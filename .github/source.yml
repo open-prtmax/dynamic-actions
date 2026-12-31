@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/xusql"
   repository_id: 975844884
-  sha: "d5ae52aa8387bb9c61e4498637fc28d4be82299e"
-  ref_type: "tag"
-  ref_name: "v0.0.24"
-  run_id: 52925502070
+  sha: "e2722eb16cd2bb085f54da8856191c25f785e5b4"
+  ref_type: "branch"
+  ref_name: "fix/release-contents-write-permission"
+  run_id: 52926352807
   run_attempt: 1
-  workflow: ".github/workflows/trigger-tag.yml"
+  workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(ci): upgrade actions/checkout to v7 for SHA-256 execution repo (#17)"
+  message: "fix(ci): grant contents:write permission to xusql release job"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T07:43:08Z"
+  created_at: "2026-12-31T07:49:52Z"
