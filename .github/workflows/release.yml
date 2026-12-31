@@ -1,0 +1,494 @@
+name: "[psdk] Release"
+
+on:
+  push:
+    tags:
+      - "v*-psdk"
+  # push:
+  #   branches:
+  #     - '**'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  release-java:
+    name: Release psdk-java
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/psdk
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 17
+          cache: maven
+          cache-dependency-path: |
+            java/**/pom.xml
+            java/.mvn/ci-settings.xml
+          overwrite-settings: false
+      - name: Setup Maven
+        working-directory: ${{ runner.temp }}
+        run: |
+          maven=apache-maven-3.9.11
+          archive="$maven-bin.tar.gz"
+          path="org/apache/maven/apache-maven/3.9.11/$archive"
+          curl -fsSLo "$archive" "https://maven-central.storage-download.googleapis.com/maven2/$path" ||
+            curl -fsSLo "$archive" "https://repo.maven.apache.org/maven2/$path"
+          echo "bcfe4fe305c962ace56ac7b5fc7a08b87d5abd8b7e89027ab251069faebee516b0ded8961445d6d91ec1985dfe30f8153268843c89aa392733d1a3ec956c9978  $archive" | sha512sum -c
+          tar -xzf "$archive"
+          echo "$RUNNER_TEMP/$maven/bin" >> "$GITHUB_PATH"
+
+      - name: Deploy maven
+        working-directory: java
+        env:
+          GITLAB_PAT_DEV: ${{ secrets.GITLAB_PAT_DEV }}
+        run: mvn -T 2 -s .mvn/ci-settings.xml clean deploy -P release -D maven.test.skip=true
+
+      # - uses: fewensa/actions/tepusher@main
+      #   if: failure()
+      #   with:
+      #     template: .maintain/notify/release-failed.md
+      #     token: ${{ secrets.WEPLUSBOT_TOKEN }}
+      #     receiver: "#d8bb7fbacf0849f1bb7fcc89a878a1a0"
+      #     vars: |
+      #       project: psdk
+      #       language: java
+
+  release-js:
+    name: Release psdk-js
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/psdk
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20.19.0"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Upgrade npm for trusted publishing
+        run: npm install --global npm@^11.5.1
+
+      - name: Check psdk
+        working-directory: js
+        run: |
+          yarn install
+          yarn build:all
+          yarn package:all
+
+      - name: Inject repository metadata for npm publish
+        working-directory: js
+        run: |
+          node <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+
+          const repo = {
+            type: "git",
+            url: "https://github.com/0xfe10/dynamic-actions",
+          };
+
+          const roots = ["device", "frame", "fruits", "compatible"];
+
+          for (const root of roots) {
+            const rootPath = path.join(process.cwd(), root);
+            if (!fs.existsSync(rootPath)) continue;
+
+            for (const entry of fs.readdirSync(rootPath, { withFileTypes: true })) {
+              if (!entry.isDirectory()) continue;
+
+              const packageJsonPath = path.join(rootPath, entry.name, "package.json");
+              if (!fs.existsSync(packageJsonPath)) continue;
+
+              const data = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
+              if (data.private) continue;
+
+              data.repository = repo;
+              fs.writeFileSync(packageJsonPath, `${JSON.stringify(data, null, 2)}\n`);
+            }
+          }
+          EOF
+
+      - name: Commit temporary publish metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/device/*/package.json js/frame/*/package.json js/fruits/*/package.json js/compatible/*/package.json
+          git commit -m "ci(psdk): inject npm publish metadata"
+
+      - name: Publish npm
+        working-directory: js
+        env:
+          NPM_CONFIG_ACCESS: public
+        run: npx lerna publish from-package --yes
+
+      # - uses: fewensa/actions/tepusher@main
+      #   if: failure()
+      #   with:
+      #     template: .maintain/notify/release-failed.md
+      #     token: ${{ secrets.WEPLUSBOT_TOKEN }}
+      #     receiver: "#d8bb7fbacf0849f1bb7fcc89a878a1a0"
+      #     vars: |
+      #       project: psdk
+      #       language: js
+
+  release-ohpm:
+    name: Release psdk-ohpm
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/repotea-workspace/kangumi/harmonytools:sha-5e851a7
+    steps:
+      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/psdk
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+
+      # - uses: actions/setup-node@v4
+      #   with:
+      #     node-version: "20"
+
+      - name: Install deps
+        run: |
+          apt-get update -y
+          apt-get install -y expect jq
+
+      - name: Setup ohpm
+        run: |
+          mkdir -p ${{ github.workspace }}
+          echo "${{ secrets.OHPM_SSH_PRIVATE }}" > ${{ github.workspace }}/your-keypath
+          ohpm config set key_path ${{ github.workspace }}/your-keypath
+          ohpm config set publish_id ${{ secrets.OHPM_PUBLISH_ID }}
+          ohpm --version
+
+      - name: Publish ohpm
+        working-directory: js
+        env:
+          OHPM_PUBLISH_ID: ${{ secrets.OHPM_PUBLISH_ID }}
+          OHPM_SSH_PASSPHRASE: ${{ secrets.OHPM_SSH_PASSPHRASE }}
+        run: |
+          yarn install
+          yarn ohpm:package --verbose --force --clean --publish
+
+      # - uses: fewensa/actions/tepusher@main
+      #   if: failure()
+      #   with:
+      #     template: .maintain/notify/release-failed.md
+      #     token: ${{ secrets.WEPLUSBOT_TOKEN }}
+      #     receiver: "#d8bb7fbacf0849f1bb7fcc89a878a1a0"
+      #     vars: |
+      #       project: psdk
+      #       language: ohpm
+
+  release-dart:
+    name: Release psdk-dart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/psdk
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+
+      - name: Setup Flutter SDK
+        uses: flutter-actions/setup-flutter@v5.1
+        with:
+          channel: stable
+
+      # - name: 'Set up Cloud SDK'
+      #   uses: 'google-github-actions/setup-gcloud@v2'
+      #   with:
+      #     version: '>= 363.0.0'
+
+      - name: Write secret to file
+        run: |
+          mkdir -p ~/.config/dart
+
+          cat << EOF > ~/.config/dart/pub-credentials.json
+          ${{ secrets.PUB_DEV_TOKEN }}
+          EOF
+
+      # - name: Setup authorization
+      #   run: |
+      #     # echo "{{ secrets.PUB_DEV_TOKEN }}" >> ~/.config/dart/pub-credentials.json
+
+      #     # AUTH_FILE=~/.config/gcp-service-account-autoci.json
+      #     # gcloud auth activate-service-account --key-file=$AUTH_FILE
+      #     # gcloud auth print-identity-token --audiences=https://pub.dev | dart pub token add https://pub.dev
+
+      - name: Setup melos
+        run: dart pub global activate melos
+
+      - name: Publish dart
+        working-directory: dart
+        run: |
+          melos bootstrap
+          melos run lint:all --no-select
+          melos publish --no-private --yes --no-dry-run
+
+      # - uses: fewensa/actions/tepusher@main
+      #   if: failure()
+      #   with:
+      #     template: .maintain/notify/release-failed.md
+      #     token: ${{ secrets.WEPLUSBOT_TOKEN }}
+      #     receiver: "#d8bb7fbacf0849f1bb7fcc89a878a1a0"
+      #     vars: |
+      #       project: psdk
+      #       language: dart
+
+  release-rust:
+    name: Release psdk-rust
+    runs-on: ubuntu-latest
+    env:
+      RUST_TOOLCHAIN: stable
+      CARGO_PUBLISH_ARGS: >-
+        --workspace
+        --exclude psdk-compatible-hjinfo
+        --exclude psdk-extension-export-c
+        --exclude psdk-extension-export-jni
+    steps:
+      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/psdk
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+
+      - name: Install rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          cache: false
+          rustflags: ""
+
+      - name: Test rust workspace
+        working-directory: rust
+        run: cargo test --workspace --all-features
+
+      - name: Check crates.io packages
+        working-directory: rust
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_PRTMAX }}
+        run: cargo publish ${{ env.CARGO_PUBLISH_ARGS }} --dry-run
+
+      - name: Publish crates.io packages
+        working-directory: rust
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_PRTMAX }}
+        run: |
+          set -euo pipefail
+
+          crates=(
+            psdk-toolkit
+            psdk-extension
+            psdk-father
+            psdk-frame-ota
+            psdk-fruit-cpcl
+            psdk-fruit-emapi
+            psdk-fruit-esc
+            psdk-fruit-rgb
+            psdk-fruit-tspl
+            psdk-fruit-wifi
+          )
+
+          publish_crate() {
+            local crate="$1"
+            local attempt=1
+
+            while true; do
+              set +e
+              output="$(cargo publish -p "${crate}" 2>&1)"
+              status=$?
+              set -e
+
+              printf '%s\n' "${output}"
+
+              if [ "${status}" -eq 0 ]; then
+                return 0
+              fi
+
+              if grep -Eiq 'already (uploaded|exists)|is already uploaded|crate version .* already exists' <<< "${output}"; then
+                echo "${crate} is already published, skipping"
+                return 0
+              fi
+
+              if grep -qi 'Too Many Requests' <<< "${output}" && [ "${attempt}" -lt 5 ]; then
+                retry_at="$(sed -n 's/.*try again after \(.* GMT\).*/\1/p' <<< "${output}" | tail -1)"
+                sleep_seconds=60
+
+                if [ -n "${retry_at}" ]; then
+                  retry_epoch="$(date -u -d "${retry_at}" +%s || true)"
+                  now_epoch="$(date -u +%s)"
+
+                  if [ -n "${retry_epoch}" ] && [ "${retry_epoch}" -gt "${now_epoch}" ]; then
+                    sleep_seconds=$((retry_epoch - now_epoch + 5))
+                  fi
+                fi
+
+                echo "Rate limited while publishing ${crate}, retrying in ${sleep_seconds}s"
+                sleep "${sleep_seconds}"
+                attempt=$((attempt + 1))
+                continue
+              fi
+
+              return "${status}"
+            done
+          }
+
+          for crate in "${crates[@]}"; do
+            publish_crate "${crate}"
+            sleep 25
+          done
+
+      # - uses: fewensa/actions/tepusher@main
+      #   if: failure()
+      #   with:
+      #     template: .maintain/notify/release-failed.md
+      #     token: ${{ secrets.WEPLUSBOT_TOKEN }}
+      #     receiver: "#d8bb7fbacf0849f1bb7fcc89a878a1a0"
+      #     vars: |
+      #       project: psdk
+      #       language: rust
+
+  build-clang:
+    name: Build psdk-clang
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        linktype:
+          - shared
+          - static
+        os:
+          - image: dockcross/windows-shared-x64
+            architecture: windows-shared-x64
+            linktype: shared
+          - image: dockcross/windows-shared-x86
+            architecture: windows-shared-x86
+            linktype: shared
+          - image: dockcross/windows-static-x64
+            architecture: windows-static-x64
+            linktype: static
+          - image: dockcross/windows-static-x86
+            architecture: windows-static-x86
+            linktype: static
+          - image: dockcross/windows-arm64
+            architecture: windows-arm64
+            linktype: static
+          - image: dockcross/windows-armv7
+            architecture: windows-armv7
+            linktype: static
+          - image: dockcross/linux-arm64
+            architecture: linux-arm64
+          - image: dockcross/linux-arm64-musl
+            architecture: linux-arm64-musl
+          - image: dockcross/linux-armv7
+            architecture: linux-armv7
+          - image: dockcross/linux-armv7l-musl
+            architecture: linux-armv7l-musl
+          - image: dockcross/linux-x64
+            architecture: linux-x64
+          - image: dockcross/linux-x86
+            architecture: linux-x86
+          - image: dockcross/linux-riscv64
+            architecture: linux-riscv64
+          - image: dockcross/linux-riscv32
+            architecture: linux-riscv32
+          - image: ghcr.io/repotea-workflow/devlife/dockcross-openwrt-armv32-sunxi
+            architecture: arm-openwrt-linux-gnueabi
+        package:
+          - name: hjinfo
+            path: compatible/hjinfo
+    steps:
+      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/psdk
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+
+      - name: Build ${{ matrix.package.path }}
+        working-directory: clang
+        if: ${{ matrix.os.linktype == '' || matrix.os.linktype == matrix.linktype }}
+        run: |
+          docker run --rm ${{ matrix.os.image }} > ./dockcross
+          chmod +x ./dockcross
+          ./dockcross scripts/dockcross-build-${{ matrix.linktype }}.sh \
+            ${{ matrix.package.name }} \
+            ${{ matrix.package.path }} \
+            ${{ matrix.os.architecture }}
+          mv clang-dist ../
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ matrix.os.linktype == '' || matrix.os.linktype == matrix.linktype }}
+        with:
+          name: artifact-clang-${{ matrix.package.name }}-${{ matrix.os.architecture }}-${{ matrix.linktype }}
+          path: clang-dist
+          overwrite: true
+
+  release-clang:
+    name: Release psdk-clang
+    runs-on: ubuntu-latest
+    needs:
+      - build-clang
+    steps:
+      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/psdk
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: clang-dist
+          merge-multiple: true
+
+      - name: tar dist
+        run: |
+          DIRECTORY="clang-dist"
+          cd ${DIRECTORY}
+          for DIR in $(ls); do
+            DIRNAME=$(basename "$DIR")
+            tar -czvf "${DIRNAME}.tar.gz" "$DIR"
+            rm -rf "$DIR"
+          done
+
+      - name: Resolve source tag
+        run: echo "SOURCE_TAG=${GITHUB_REF_NAME%-psdk}" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub release assets
+        uses: softprops/action-gh-release@v3
+        with:
+          repository: prtmax/psdk
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+          tag_name: ${{ env.SOURCE_TAG }}
+          name: ${{ env.SOURCE_TAG }}
+          generate_release_notes: true
+          files: clang-dist/*.tar.gz
+          overwrite_files: true
+
+  clean-artifacts:
+    name: Clean artifacts
+    runs-on: ubuntu-latest
+    needs:
+      - release-clang
+    if: always()
+    steps:
+      - uses: geekyeggo/delete-artifact@v6
+        with:
+          name: artifact-*
