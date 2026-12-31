@@ -1,0 +1,115 @@
+name: "[aiprint] Staging"
+
+on:
+  push:
+    branches:
+      - "**"
+
+env:
+  DOCKER_REGISTRY: ghcr.io
+
+permissions:
+  actions: write
+  contents: read
+  packages: write
+
+jobs:
+  ensure-main:
+    name: Ensure main
+    runs-on: ubuntu-latest
+    outputs:
+      ENSURE_MAIN: ${{ steps.ensure_main.outputs.matches }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Ensure main
+        id: ensure_main
+        uses: repotea-workspace/kangumi/github-actions/dyn-source@main
+        with:
+          repository: prtmax/aiprint
+          branches: main
+
+  build-app:
+    name: Build
+    runs-on: ubuntu-latest
+    needs:
+      - ensure-main
+    if: needs.ensure-main.outputs.ENSURE_MAIN == 'true'
+    steps:
+      - uses: actions/checkout@v6
+      - name: Checkout core context
+        id: checkout_core
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/aiprint
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+          submodules: recursive
+          source_context: "true"
+          image_name: aiprint-core
+          acr_namespace: coohub
+
+      - name: Checkout front context
+        id: checkout_front
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/aiprint
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+          submodules: recursive
+          source_context: "true"
+          image_name: aiprint-front
+          acr_namespace: coohub
+
+      - name: Docker login
+        uses: docker/login-action@v4
+        with:
+          username: '0xfe10'
+          password: ${{ secrets.GH_TOKEN_0XFE10 }}
+          registry: ${{ env.DOCKER_REGISTRY }}
+
+      - name: Build and push core docker image
+        uses: docker/build-push-action@v7
+        with:
+          push: true
+          provenance: false
+          sbom: false
+          context: pkgs/core
+          file: pkgs/core/Dockerfile
+          tags: ${{ steps.checkout_core.outputs.ghcr_tags }}
+          labels: ${{ steps.checkout_core.outputs.oci_labels }}
+
+      - name: Build and push front docker image
+        uses: docker/build-push-action@v7
+        with:
+          push: true
+          provenance: false
+          sbom: false
+          context: pkgs/front
+          file: pkgs/front/Dockerfile
+          build-args: |
+            VITE_API_BASE_URL=/api/v1
+          tags: ${{ steps.checkout_front.outputs.ghcr_tags }}
+          labels: ${{ steps.checkout_front.outputs.oci_labels }}
+
+      - name: Sync to Aliyun ACR
+        uses: repotea-workspace/kangumi/github-actions/ferry@main
+        with:
+          source: ${{ steps.checkout_core.outputs.ghcr_sha_run }}
+          source-username: '0xfe10'
+          source-password: ${{ secrets.GH_TOKEN_0XFE10 }}
+          target-repo: coohub/prtmax_aiprint_aiprint-core
+          target-tags: sha-${{ steps.checkout_core.outputs.short_sha }}-${{ github.run_number }},sha-${{ steps.checkout_core.outputs.short_sha }},staging
+          platform: linux/amd64
+          relay-url: https://ferry.iprtapp.com
+          relay-token: ${{ secrets.FERRY_TOKEN }}
+
+      - name: Sync to Aliyun ACR
+        uses: repotea-workspace/kangumi/github-actions/ferry@main
+        with:
+          source: ${{ steps.checkout_front.outputs.ghcr_sha_run }}
+          source-username: '0xfe10'
+          source-password: ${{ secrets.GH_TOKEN_0XFE10 }}
+          target-repo: coohub/prtmax_aiprint_aiprint-front
+          target-tags: sha-${{ steps.checkout_front.outputs.short_sha }}-${{ github.run_number }},sha-${{ steps.checkout_front.outputs.short_sha }},staging
+          platform: linux/amd64
+          relay-url: https://ferry.iprtapp.com
+          relay-token: ${{ secrets.FERRY_TOKEN }}

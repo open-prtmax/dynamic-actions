@@ -1,0 +1,17 @@
+schema_version: 2
+source:
+  repository: "prtmax/aiprint"
+  repository_id: 1138851064
+  sha: "a06861a8bb07ac7cb30213175ac26177a6275b1a"
+  ref_type: "branch"
+  ref_name: "chore/migrate-dyn-actions-open-prtmax"
+  run_id: 52919223712
+  run_attempt: 1
+  workflow: ".github/workflows/trigger-branch.yml"
+execution_repository: "open-prtmax/dynamic-actions"
+policy: null
+commit:
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  authors: ["0xfe10"]
+dispatch:
+  created_at: "2026-12-31T06:54:13Z"
