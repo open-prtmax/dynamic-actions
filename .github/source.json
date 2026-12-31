@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "prtmax/colorful-engine",
+    "repository_id": 1495899427,
+    "sha": "5604dd621d1561d90c389dfed8225e88c537071285efaca51b2285ddb9650087",
+    "ref_type": "branch",
+    "ref_name": "chore/migrate-dyn-actions-open-prtmax",
+    "run_id": 52919299563,
+    "run_attempt": 1,
+    "workflow": ".github/workflows/trigger-branch.yml"
+  },
+  "execution_repository": "open-prtmax/dynamic-actions",
+  "policy": null
+}
