@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/orion"
   repository_id: 1329504130
-  sha: "e0160c9f3c670f0e17094d7df50afbf5b21f585a"
+  sha: "18901c7ce514d47bf98b19963850a247ad221bbd"
   ref_type: "branch"
-  ref_name: "fix/orion-1525"
-  run_id: 52921821679
+  ref_name: "main"
+  run_id: 52926423889
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(auth): skip Lucid carrier sheet when no number is detected"
+  message: "fix(auth): skip Lucid carrier sheet when no number is detected (#1526)\n\nCloses #1525"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T07:14:29Z"
+  created_at: "2026-12-31T07:50:28Z"
