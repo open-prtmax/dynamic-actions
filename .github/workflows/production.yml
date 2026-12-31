@@ -1,0 +1,148 @@
+name: "[asr] Production"
+
+on:
+  push:
+    tags:
+      - "v*-asr"
+env:
+  DOCKER_REGISTRY: ghcr.io
+  FUNASR_IMAGES_ENABLE: "false"
+
+permissions:
+  actions: write
+  contents: read
+  packages: write
+
+jobs:
+  build-asr-go:
+    name: Build asr-go
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Checkout
+        id: checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/asr
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+          source_context: "true"
+          image_name: asr-go
+          acr_namespace: coohub
+
+      - name: Check
+        run: |
+          ls -la
+
+      - name: Docker login (GHCR)
+        uses: docker/login-action@v4
+        with:
+          username: '0xfe10'
+          password: ${{ secrets.GH_TOKEN_0XFE10 }}
+          registry: ${{ env.DOCKER_REGISTRY }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Publish docker image
+        uses: docker/build-push-action@v7
+        with:
+          push: true
+          provenance: false
+          sbom: false
+          context: .
+          file: services/asr-go/Dockerfile
+          platforms: linux/amd64
+          tags: ${{ steps.checkout.outputs.ghcr_tags }}
+          labels: ${{ steps.checkout.outputs.oci_labels }}
+
+      - name: Sync release to Aliyun ACR
+        uses: repotea-workspace/kangumi/github-actions/ferry@main
+        with:
+          source: ${{ steps.checkout.outputs.ghcr_sha }}
+          source-username: '0xfe10'
+          source-password: ${{ secrets.GH_TOKEN_0XFE10 }}
+          target-repo: coohub/prtmax_asr_asr-go
+          target-tags: ${{ env.SOURCE_TAG }},sha-${{ env.SHORT_SHA }},latest
+          platform: linux/amd64
+          relay-url: https://ferry.iprtapp.com
+          relay-token: ${{ secrets.FERRY_TOKEN }}
+
+  build-funasr:
+    name: Build ASR upstream services
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package:
+          - name: funasr-mlt-gguf
+            dockerfile: services/funasr-mlt-gguf/Dockerfile
+            image_key: funasr-mlt-gguf
+          - name: funasr-sensevoice
+            dockerfile: services/funasr-sensevoice/Dockerfile
+            image_key: funasr-sensevoice
+    steps:
+      - name: Skip FunASR image build
+        if: env.FUNASR_IMAGES_ENABLE != 'true'
+        run: echo "FUNASR_IMAGES_ENABLE is false; skip ${{ matrix.package.name }}"
+
+      - uses: actions/checkout@v6
+        if: env.FUNASR_IMAGES_ENABLE == 'true'
+      - name: Checkout
+        if: env.FUNASR_IMAGES_ENABLE == 'true'
+        id: checkout
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/asr
+          token: "${{ secrets.GH_TOKEN_0XFE10 }}"
+          source_context: "true"
+          image_name: ${{ matrix.package.image_key }}
+          acr_namespace: coohub
+
+      - name: Check
+        if: env.FUNASR_IMAGES_ENABLE == 'true'
+        run: |
+          ls -la
+
+      - name: Docker login (GHCR)
+        if: env.FUNASR_IMAGES_ENABLE == 'true'
+        uses: docker/login-action@v4
+        with:
+          username: '0xfe10'
+          password: ${{ secrets.GH_TOKEN_0XFE10 }}
+          registry: ${{ env.DOCKER_REGISTRY }}
+
+      - name: Set up QEMU
+        if: env.FUNASR_IMAGES_ENABLE == 'true'
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        if: env.FUNASR_IMAGES_ENABLE == 'true'
+        uses: docker/setup-buildx-action@v4
+
+      - name: Publish docker image
+        if: env.FUNASR_IMAGES_ENABLE == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          push: true
+          provenance: false
+          sbom: false
+          context: .
+          file: ${{ matrix.package.dockerfile }}
+          platforms: linux/amd64
+          tags: ${{ steps.checkout.outputs.ghcr_tags }}
+          labels: ${{ steps.checkout.outputs.oci_labels }}
+
+      - name: Sync release to Aliyun ACR
+        if: env.FUNASR_IMAGES_ENABLE == 'true'
+        uses: repotea-workspace/kangumi/github-actions/ferry@main
+        with:
+          source: ${{ steps.checkout.outputs.ghcr_sha }}
+          source-username: '0xfe10'
+          source-password: ${{ secrets.GH_TOKEN_0XFE10 }}
+          target-repo: coohub/prtmax_asr_${{ matrix.package.image_key }}
+          target-tags: ${{ env.SOURCE_TAG }},sha-${{ env.SHORT_SHA }},latest
+          platform: linux/amd64
+          relay-url: https://ferry.iprtapp.com
+          relay-token: ${{ secrets.FERRY_TOKEN }}
