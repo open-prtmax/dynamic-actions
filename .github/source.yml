@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/xusql"
   repository_id: 975844884
-  sha: "e2722eb16cd2bb085f54da8856191c25f785e5b4"
+  sha: "952d778b36b1336356f610b3d5ae74564174794f"
   ref_type: "branch"
-  ref_name: "fix/release-contents-write-permission"
-  run_id: 52926352807
+  ref_name: "main"
+  run_id: 52926366731
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(ci): grant contents:write permission to xusql release job"
+  message: "fix(ci): grant contents:write permission to xusql release job (#18)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T07:49:52Z"
+  created_at: "2026-12-31T07:49:54Z"
