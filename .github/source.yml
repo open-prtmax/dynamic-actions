@@ -4,8 +4,8 @@ source:
   repository_id: 925941951
   sha: "fe50ba342b54b6891c0d3635a5b99a6c8947b2b7"
   ref_type: "branch"
-  ref_name: "main"
-  run_id: 52919417840
+  ref_name: "test/apple-cross-spike"
+  run_id: 52926099534
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
@@ -14,4 +14,4 @@ commit:
   message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#235)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T06:55:52Z"
+  created_at: "2026-12-31T07:47:51Z"
