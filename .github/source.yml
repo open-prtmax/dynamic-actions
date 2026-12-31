@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/aiyinid"
   repository_id: 1283578244
-  sha: "51dc41979bbce69e5f1feb2a18679fd95a3712e4"
+  sha: "00e720354eb8c34539791f58abd40bf1fc684d72"
   ref_type: "branch"
-  ref_name: "chore/migrate-dyn-actions-open-prtmax"
-  run_id: 52919222665
+  ref_name: "main"
+  run_id: 52919237803
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#9)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T06:54:10Z"
+  created_at: "2026-12-31T06:54:17Z"
