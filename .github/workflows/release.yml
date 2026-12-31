@@ -1,0 +1,163 @@
+name: '[hwtool] Release'
+on:
+  push:
+    tags: ['v*-hwtool']
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - id: version
+        run: |
+          tag=${GITHUB_REF_NAME%-hwtool}
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.+-]+)?$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+  build-linux:
+    needs: prepare
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+      - &clone
+        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/hwtool
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+      - &setup
+        uses: ./.github/actions/setup
+        with:
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+      - run: cargo xtask --config full --platform linux --tag ${{ needs.prepare.outputs.tag }}
+      - &upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: hwtool-${{ github.job }}-${{ strategy.job-index || 0 }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  build-windows:
+    needs: prepare
+    strategy:
+      matrix:
+        runner: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - *checkout
+      - *clone
+      - *setup
+      - run: cargo xtask --config full --platform windows --tag ${{ needs.prepare.outputs.tag }}
+      - *upload
+
+  build-apple:
+    needs: prepare
+    runs-on: macos-26-intel
+    steps:
+      - *checkout
+      - *clone
+      - *setup
+      - run: rustup target add aarch64-apple-darwin aarch64-apple-ios
+      - uses: Infisical/secrets-action@v1.0.18
+        continue-on-error: true
+        with:
+          domain: https://infisical.iprtapp.com
+          client-id: ${{ secrets.INFISICAL_AYN_CLIENT_ID }}
+          client-secret: ${{ secrets.INFISICAL_AYN_CLIENT_SECRET }}
+          project-slug: ci-secrets
+          env-slug: prod
+          secret-path: /repos/hwtool/signing/ios
+          include-imports: 'false'
+      - run: cargo xtask --config full --platform macos --arch x64 --tag ${{ needs.prepare.outputs.tag }}
+      - run: cargo xtask --config full --platform macos --arch arm64 --tag ${{ needs.prepare.outputs.tag }}
+      - run: cargo xtask --config full --platform ios --tag ${{ needs.prepare.outputs.tag }}
+      - run: cargo xtask --config wf_up --platform ios --tag ${{ needs.prepare.outputs.tag }}
+      - *upload
+
+  build-android:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        preset: [full, wf_up]
+    steps:
+      - *checkout
+      - *clone
+      - *setup
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.14.3'
+          cache-disabled: true
+      - run: |
+          rustup target add aarch64-linux-android
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;28.2.13676358'
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+      - uses: Infisical/secrets-action@v1.0.18
+        with:
+          domain: https://infisical.iprtapp.com
+          client-id: ${{ secrets.INFISICAL_AYN_CLIENT_ID }}
+          client-secret: ${{ secrets.INFISICAL_AYN_CLIENT_SECRET }}
+          project-slug: ci-secrets
+          env-slug: prod
+          secret-path: /repos/hwtool/signing/android
+          include-imports: 'false'
+      - run: cargo xtask --config ${{ matrix.preset }} --platform android --tag ${{ needs.prepare.outputs.tag }}
+      - *upload
+
+  publish-release:
+    needs: [prepare, build-linux, build-windows, build-android, build-apple]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: hwtool-*
+          merge-multiple: true
+          path: release
+      - name: Verify the two suites and generate checksums
+        working-directory: release
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          prefix="hwtool-$TAG"
+          files=(*)
+          [[ ${#files[@]} == 10 ]]
+          for arch in arm64 x64; do
+            test -s "$prefix-full-windows-$arch.zip"
+            test -s "$prefix-full-linux-$arch.tar.gz"
+            test -s "$prefix-full-macos-$arch.tar.gz"
+          done
+          for suite in full wfup; do
+            test -s "$prefix-$suite-android-arm64.apk"
+            test -s "$prefix-$suite-ios-arm64.ipa" || test -s "$prefix-$suite-ios-arm64.app.zip"
+          done
+          sha256sum hwtool-* > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v3
+        with:
+          repository: prtmax/hwtool
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          name: HWTool ${{ needs.prepare.outputs.version }}
+          files: release/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+
+  clean-artifacts:
+    needs: publish-release
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - uses: geekyeggo/delete-artifact@v6
+        with:
+          name: hwtool-*

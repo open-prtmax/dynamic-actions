@@ -1,0 +1,26 @@
+name: '[hwtool] Check'
+on:
+  push:
+    branches: ['**']
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-26-intel, windows-latest]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+        with:
+          repository: prtmax/hwtool
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+      - uses: ./.github/actions/setup
+        with:
+          token: ${{ secrets.GH_TOKEN_0XFE10 }}
+      - if: runner.os == 'Linux'
+        run: cargo test --locked -p xtask
+      - if: runner.os == 'Linux'
+        run: cargo xtask --matrix
+      - run: cargo test --locked --manifest-path core/Cargo.toml --all-features --lib
