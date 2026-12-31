@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/494ServiceSimulator"
   repository_id: 1271940592
-  sha: "b705b5d6741193eace972097e757f8bbe6cb344f"
+  sha: "5d686e05c5d779e61c701a1a0c42e67c27f25f14"
   ref_type: "branch"
-  ref_name: "chore/migrate-dyn-actions-open-prtmax"
-  run_id: 52919237220
+  ref_name: "main"
+  run_id: 52919252879
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#12)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T06:54:18Z"
+  created_at: "2026-12-31T06:54:32Z"
