@@ -1,0 +1,17 @@
+schema_version: 2
+source:
+  repository: "prtmax/wiot"
+  repository_id: 925925323
+  sha: "40ba7fcdb5474730d13fa5d477b90933574d616f"
+  ref_type: "branch"
+  ref_name: "chore/migrate-dyn-actions-open-prtmax"
+  run_id: 52919477336
+  run_attempt: 1
+  workflow: ".github/workflows/trigger-branch.yml"
+execution_repository: "open-prtmax/dynamic-actions"
+policy: null
+commit:
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  authors: ["0xfe10"]
+dispatch:
+  created_at: "2026-12-31T06:56:09Z"
