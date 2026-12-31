@@ -1,0 +1,17 @@
+schema_version: 2
+source:
+  repository: "prtmax/qurator"
+  repository_id: 1035701413
+  sha: "9a9e354682bc8bd6ac6519df6a6c052f7b46b131"
+  ref_type: "branch"
+  ref_name: "chore/migrate-dyn-actions-open-prtmax"
+  run_id: 52919442565
+  run_attempt: 1
+  workflow: ".github/workflows/trigger-branch.yml"
+execution_repository: "open-prtmax/dynamic-actions"
+policy: null
+commit:
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  authors: ["0xfe10"]
+dispatch:
+  created_at: "2026-12-31T06:55:59Z"
