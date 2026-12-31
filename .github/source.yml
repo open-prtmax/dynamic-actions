@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
-  sha: "a4334c6ab1e47933a8370ce4e97edc8a8dc11a9d"
+  sha: "d838fc37979d6dcc94d5d24fb79dc84d330a43e0"
   ref_type: "branch"
-  ref_name: "chore/migrate-dyn-actions-open-prtmax"
-  run_id: 52919304945
+  ref_name: "main"
+  run_id: 52919320588
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#10)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T06:54:49Z"
+  created_at: "2026-12-31T06:54:55Z"
