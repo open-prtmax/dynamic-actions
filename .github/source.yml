@@ -1,0 +1,17 @@
+schema_version: 2
+source:
+  repository: "prtmax/Image-review"
+  repository_id: 1216688393
+  sha: "20c1fbb26c28b02f7c247d934957ad126772a375"
+  ref_type: "branch"
+  ref_name: "chore/migrate-dyn-actions-open-prtmax"
+  run_id: 52919230223
+  run_attempt: 1
+  workflow: ".github/workflows/trigger-branch.yml"
+execution_repository: "open-prtmax/dynamic-actions"
+policy: null
+commit:
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax"
+  authors: ["0xfe10"]
+dispatch:
+  created_at: "2026-12-31T06:54:19Z"
