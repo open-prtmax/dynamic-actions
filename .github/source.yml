@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/labelix"
   repository_id: 1110430942
-  sha: "7fddf35f5b905ee0204c2e793f046be809188fd3"
+  sha: "9a9d9d056c37c527ae227ffd1e035770644e56b9"
   ref_type: "branch"
   ref_name: "feat/234-rubus"
-  run_id: 53139430961
+  run_id: 53143286934
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "feat(rubus): pass Pagify source keys and scope SHA1 document reuse"
+  message: "fix(rubus): make SHA1 isolation predicates explicit and avoid test import cycle"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T12:37:22Z"
+  created_at: "2027-01-01T13:12:27Z"
