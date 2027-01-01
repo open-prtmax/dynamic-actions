@@ -1,0 +1,17 @@
+schema_version: 2
+source:
+  repository: "prtmax/guestkey"
+  repository_id: 951994158
+  sha: "99b8a2d94024a0e1b114f6d2c33806687f19a78b"
+  ref_type: "tag"
+  ref_name: "v0.1.0"
+  run_id: 53161864744
+  run_attempt: 1
+  workflow: ".github/workflows/trigger-tag.yml"
+execution_repository: "open-prtmax/dynamic-actions"
+policy: null
+commit:
+  message: "feat(guestkey): consolidate the Rust API and H5 frontend into one image (#14)"
+  authors: ["0xfe10"]
+dispatch:
+  created_at: "2027-01-01T15:54:16Z"
