@@ -47,6 +47,12 @@ jobs:
           dart pub global activate get_cli
           dart pub global run get_cli:get generate locales assets/locales
 
+      - name: Verify document uploads
+        working-directory: apps/flutter
+        run: |
+          dart analyze lib/utils/document_upload.dart test/document_upload_test.dart
+          flutter test --no-pub --concurrency=1 test/document_upload_test.dart
+
       - name: Compile debug bundle
         working-directory: apps/flutter
         run: flutter build bundle --debug --no-pub
