@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/xprint"
   repository_id: 925960458
-  sha: "e28dd16a55cf1604e69bc0bf52555872023545ff"
+  sha: "eb45baaa407c6e0d6006e1a276a892c7017d3e75"
   ref_type: "branch"
   ref_name: "main"
-  run_id: 52919494666
+  run_id: 53155809018
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#13)"
+  message: "chore(ci): remove legacy .gitlab-ci.yml"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T06:56:17Z"
+  created_at: "2027-01-01T15:03:22Z"
