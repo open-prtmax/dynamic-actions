@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/labelix"
   repository_id: 1110430942
-  sha: "61fe95231c921b829d382c6982c65d265ec61ab7"
+  sha: "2ce6d3570fa99cd2b8c9bf5ce6d1b20487176d7d"
   ref_type: "branch"
-  ref_name: "fix/pagify-skip-legacy-allow-hosts"
-  run_id: 53120126869
+  ref_name: "main"
+  run_id: 53120140143
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(enhance): skip legacy allow_hosts check in pagify mode"
+  message: "fix(enhance): skip legacy allow_hosts check in pagify mode (#232)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T09:35:39Z"
+  created_at: "2027-01-01T09:35:42Z"
