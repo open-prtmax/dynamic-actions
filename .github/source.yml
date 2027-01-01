@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/wiot"
   repository_id: 925925323
-  sha: "2fa6cdfdc79f2f21b4ee4a11d2eaf1cad4c72e41"
+  sha: "bbab65ba040accc50037a2c532a13614904d808f"
   ref_type: "branch"
   ref_name: "main"
-  run_id: 53155300372
+  run_id: 53155801478
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(wiot): remove obsolete .maintain directory (#16)"
+  message: "chore(ci): remove legacy .gitlab-ci.yml"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T14:58:53Z"
+  created_at: "2027-01-01T15:03:10Z"
