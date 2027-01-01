@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/labelix"
   repository_id: 1110430942
-  sha: "2ce6d3570fa99cd2b8c9bf5ce6d1b20487176d7d"
+  sha: "80fb1721419bd30e025fcf1e1cd4c1e1c5bc7858"
   ref_type: "branch"
-  ref_name: "main"
-  run_id: 53120140143
+  ref_name: "fix/pagify-document-conversion"
+  run_id: 53121147165
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(enhance): skip legacy allow_hosts check in pagify mode (#232)"
+  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#229)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T09:35:42Z"
+  created_at: "2027-01-01T09:45:31Z"
