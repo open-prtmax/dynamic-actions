@@ -3,15 +3,15 @@ source:
   repository: "prtmax/wiot"
   repository_id: 925925323
   sha: "703a64e03b18895ec1f13d4a9fdc6df2b10544ae"
-  ref_type: "branch"
-  ref_name: "main"
-  run_id: 53154983126
+  ref_type: "tag"
+  ref_name: "v0.1.0"
+  run_id: 53155001120
   run_attempt: 1
-  workflow: ".github/workflows/trigger-branch.yml"
+  workflow: ".github/workflows/trigger-tag.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
   message: "feat(wiot): rewrite proxy service in Rust (#15)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T14:56:04Z"
+  created_at: "2027-01-01T14:56:16Z"
