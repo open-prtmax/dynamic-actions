@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/wiot"
   repository_id: 925925323
-  sha: "bbab65ba040accc50037a2c532a13614904d808f"
+  sha: "4dc2f46c80487b93bb1be3ede61e590e3f264e35"
   ref_type: "branch"
-  ref_name: "main"
-  run_id: 53155801478
+  ref_name: "refactor/use-log-crate"
+  run_id: 53161264431
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): remove legacy .gitlab-ci.yml"
+  message: "refactor(logging): use log crate macros with tracing-subscriber backend"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T15:03:10Z"
+  created_at: "2027-01-01T15:49:12Z"
