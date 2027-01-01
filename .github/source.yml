@@ -3,15 +3,15 @@ source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
   sha: "254f35b29fb8218f3db8a85cac733a5b4f70456a"
-  ref_type: "branch"
-  ref_name: "main"
-  run_id: 53143324392
+  ref_type: "tag"
+  ref_name: "v0.1.18"
+  run_id: 53151668265
   run_attempt: 1
-  workflow: ".github/workflows/trigger-branch.yml"
+  workflow: ".github/workflows/trigger-tag.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
   message: "feat(sequoia): send Pagify source keys and scope SHA1 document reuse (#15)\n\nSend stable source keys for Pagify conversions and allow repeated SHA1 uploads and copies with user-, app- and locale-scoped link lookup.\n\nCloses #14"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T13:12:47Z"
+  created_at: "2027-01-01T14:26:53Z"
