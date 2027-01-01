@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
-  sha: "16f4c38ed433ad9a82efedd2c080e44339c3d511"
+  sha: "646ddb53bbf146d9100ab0f14e7caee894004323"
   ref_type: "branch"
-  ref_name: "feat/pagify-jwt"
-  run_id: 53161519468
+  ref_name: "main"
+  run_id: 53162965017
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "feat(sequoia): sign Pagify conversion requests with optional ML-DSA-65 JWTs"
+  message: "feat(sequoia): sign Pagify conversion requests with optional ML-DSA-65 JWTs (#16)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T15:51:23Z"
+  created_at: "2027-01-01T16:03:41Z"
