@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
-  sha: "d838fc37979d6dcc94d5d24fb79dc84d330a43e0"
+  sha: "5a4850ae3e778e6f6b982764679eb917dae51b6f"
   ref_type: "branch"
-  ref_name: "main"
-  run_id: 52919320588
+  ref_name: "feat/pagify-document-conversion"
+  run_id: 53117856409
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#10)"
+  message: "feat(enhance): add Pagify document conversion provider for sequoia"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T06:54:55Z"
+  created_at: "2027-01-01T09:14:18Z"
