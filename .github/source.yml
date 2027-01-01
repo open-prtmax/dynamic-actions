@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/wiot"
   repository_id: 925925323
-  sha: "00f84c6dfa37e87b9655cb2540d9825fd99a6b21"
+  sha: "2fa6cdfdc79f2f21b4ee4a11d2eaf1cad4c72e41"
   ref_type: "branch"
-  ref_name: "chore/remove-maintain"
-  run_id: 53155171365
+  ref_name: "main"
+  run_id: 53155300372
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(wiot): remove obsolete .maintain directory"
+  message: "chore(wiot): remove obsolete .maintain directory (#16)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T14:57:52Z"
+  created_at: "2027-01-01T14:58:53Z"
