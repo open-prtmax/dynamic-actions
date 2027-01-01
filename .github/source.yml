@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
-  sha: "031a68da1e5b21785fc78aa2985b80aeffa296c2"
+  sha: "b48db4166cd50ce3c23a3ea328eab52ba454bb5a"
   ref_type: "branch"
-  ref_name: "fix/pagify-skip-legacy-allow-hosts"
-  run_id: 53120138051
+  ref_name: "main"
+  run_id: 53120154648
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(enhance): skip legacy allow_hosts check in pagify mode"
+  message: "fix(enhance): skip legacy allow_hosts check in pagify mode (#12)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T09:35:45Z"
+  created_at: "2027-01-01T09:35:54Z"
