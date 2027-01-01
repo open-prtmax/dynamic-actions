@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/labelix"
   repository_id: 1110430942
-  sha: "bec067ad12b8371043595434694d5949854bad36"
+  sha: "5ef965e695e44df7a835bc33ee46c4688220e2ca"
   ref_type: "branch"
-  ref_name: "fix/pagify-pdf-flatten-engine"
-  run_id: 53165021365
+  ref_name: "main"
+  run_id: 53165094417
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(rubus): map PDF_IMAGE engine to Pagify pdf-flatten"
+  message: "fix(rubus): map PDF_IMAGE engine to Pagify pdf-flatten (#237)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T16:20:22Z"
+  created_at: "2027-01-01T16:20:56Z"
