@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
-  sha: "646ddb53bbf146d9100ab0f14e7caee894004323"
-  ref_type: "tag"
-  ref_name: "v0.1.19"
-  run_id: 53163007667
+  sha: "985822284491c93a5c7a84ff3c63d68c8deb871f"
+  ref_type: "branch"
+  ref_name: "fix/pagify-pdf-flatten-engine"
+  run_id: 53165037339
   run_attempt: 1
-  workflow: ".github/workflows/trigger-tag.yml"
+  workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "feat(sequoia): sign Pagify conversion requests with optional ML-DSA-65 JWTs (#16)"
+  message: "fix(sequoia): map PDF_IMAGE engine to Pagify pdf-flatten"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T16:03:56Z"
+  created_at: "2027-01-01T16:20:29Z"
