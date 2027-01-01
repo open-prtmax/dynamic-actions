@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/labelix"
   repository_id: 1110430942
-  sha: "80fb1721419bd30e025fcf1e1cd4c1e1c5bc7858"
+  sha: "85bd51d9b7286f7441be511cf9ce1ef770f4e4c8"
   ref_type: "tag"
-  ref_name: "v0.0.169"
-  run_id: 53121153180
+  ref_name: "v0.0.170"
+  run_id: 53126500744
   run_attempt: 1
   workflow: ".github/workflows/trigger-tag.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#229)"
+  message: "fix(middleware): extend request timeout to 10m for document conversion routes"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T09:45:33Z"
+  created_at: "2027-01-01T10:36:12Z"
