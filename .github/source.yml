@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/metaprint"
   repository_id: 925941951
-  sha: "36d1350515859b727e4ead111cf943e2d9b5146f"
+  sha: "1943f313e9bbec95c0d9c24aff1b5bcaca9e208b"
   ref_type: "branch"
-  ref_name: "feat/237-document-sha1"
-  run_id: 53146150165
+  ref_name: "main"
+  run_id: 53149027382
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "feat(document): reuse uploaded files by streaming SHA1 lookup"
+  message: "feat(document): reuse OSS links by file SHA1 on Flutter and HarmonyOS (#238)\n\nCloses #237."
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T13:38:02Z"
+  created_at: "2027-01-01T14:04:03Z"
