@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
-  sha: "bd5c53d1aca0e0356cbbdae3e3cd2ec91b01ec83"
+  sha: "031a68da1e5b21785fc78aa2985b80aeffa296c2"
   ref_type: "branch"
-  ref_name: "main"
-  run_id: 53118356692
+  ref_name: "fix/pagify-skip-legacy-allow-hosts"
+  run_id: 53120138051
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "feat(enhance): add Pagify document conversion provider for sequoia (#11)"
+  message: "fix(enhance): skip legacy allow_hosts check in pagify mode"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T09:19:02Z"
+  created_at: "2027-01-01T09:35:45Z"
