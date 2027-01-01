@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/labelix"
   repository_id: 1110430942
-  sha: "6343fd347ffa01857f723a05bc3b0ad530de5a3b"
+  sha: "61fe95231c921b829d382c6982c65d265ec61ab7"
   ref_type: "branch"
-  ref_name: "main"
-  run_id: 53118348376
+  ref_name: "fix/pagify-skip-legacy-allow-hosts"
+  run_id: 53120126869
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "feat(enhance): add Pagify document conversion provider for rubus and kerria (#230)"
+  message: "fix(enhance): skip legacy allow_hosts check in pagify mode"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T09:18:59Z"
+  created_at: "2027-01-01T09:35:39Z"
