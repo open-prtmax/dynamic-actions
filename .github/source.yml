@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/opsforge"
   repository_id: 1043611710
-  sha: "ac85f136c361618c71245219ac48c01e963bdf24"
+  sha: "b7f6d85137cacbbe565c0a7f19e4f211623b7818"
   ref_type: "branch"
-  ref_name: "ops/mirror-pagify-0.0.16"
-  run_id: 53170503593
+  ref_name: "main"
+  run_id: 53170518552
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "ops(mirror-acr): mirror Pagify 0.0.16 to Shenzhen ACR"
+  message: "ops(mirror-acr): mirror Pagify 0.0.16 to Shenzhen ACR (#50)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T17:05:52Z"
+  created_at: "2027-01-01T17:06:22Z"
