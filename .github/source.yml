@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/aiprint"
   repository_id: 1138851064
-  sha: "31a70aea1542f7bc3da5128362bac26e22b64ffd"
+  sha: "250f84920cd50cb1b59d8faa73c0c22418fcc23c"
   ref_type: "branch"
   ref_name: "main"
-  run_id: 52919240259
+  run_id: 53155772369
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(ci): migrate dynamic-actions owner to open-prtmax (#13)"
+  message: "chore(ci): remove legacy pkgs/core/sdk/psdk/.gitlab-ci.yml"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2026-12-31T06:54:34Z"
+  created_at: "2027-01-01T15:02:54Z"
