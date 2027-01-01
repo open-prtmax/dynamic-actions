@@ -2,10 +2,10 @@ schema_version: 2
 source:
   repository: "prtmax/labelix"
   repository_id: 1110430942
-  sha: "f32f5e08c1a174fa03bb3e79e072b374f2c42d61"
+  sha: "27f5f867b49330f4cbe0ee8ddadabf14aac7c1a3"
   ref_type: "branch"
-  ref_name: "feat/pagify-jwt-forward-port"
-  run_id: 53162996655
+  ref_name: "hotfix/v0.0.171-pagify-mldsa65-jwt"
+  run_id: 53162989074
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
@@ -14,4 +14,4 @@ commit:
   message: "feat(pagify): sign Rubus and Kerria conversion requests with ML-DSA-65"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T16:03:50Z"
+  created_at: "2027-01-01T16:03:53Z"
