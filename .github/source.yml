@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/labelix"
   repository_id: 1110430942
-  sha: "134bd7b26e7d2936318e7e807fff525d373d5321"
-  ref_type: "tag"
-  ref_name: "v0.0.171"
-  run_id: 53151937705
+  sha: "f32f5e08c1a174fa03bb3e79e072b374f2c42d61"
+  ref_type: "branch"
+  ref_name: "feat/pagify-jwt-forward-port"
+  run_id: 53162996655
   run_attempt: 1
-  workflow: ".github/workflows/trigger-tag.yml"
+  workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "feat(rubus): pass Pagify source keys and scope SHA1 document reuse (#235)\n\nCloses #234"
+  message: "feat(pagify): sign Rubus and Kerria conversion requests with ML-DSA-65"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T14:29:26Z"
+  created_at: "2027-01-01T16:03:50Z"
