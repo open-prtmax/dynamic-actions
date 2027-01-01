@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
-  sha: "fa25410cb112f32ce184a9d6bdfcefb35e30236e"
+  sha: "3d35273564dad4d258b6ccfa6f6a2281c6bb60f3"
   ref_type: "branch"
-  ref_name: "fix/enhance-convert-timeout"
-  run_id: 53126514145
+  ref_name: "main"
+  run_id: 53126529340
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(middleware): extend request timeout to 10m for document conversion routes"
+  message: "fix(middleware): extend request timeout to 10m for document conversion routes (#13)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T10:36:18Z"
+  created_at: "2027-01-01T10:36:30Z"
