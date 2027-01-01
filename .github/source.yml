@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/openapps"
   repository_id: 1026076912
-  sha: "ae7d354dde835d0631fb8cb68c9d18376f0b87a9"
+  sha: "d9ea20d1f3cde280e6b126303b48262c0234f109"
   ref_type: "branch"
-  ref_name: "chore/remove-aynhub-links-and-keycloak-theme"
-  run_id: 53154014448
+  ref_name: "main"
+  run_id: 53154030495
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "chore(cleanup): remove hub.iprtapp.com link from landing page and delete keycloak-theme-ayn"
+  message: "chore(cleanup): remove hub.iprtapp.com link from landing page and delete keycloak-theme-ayn (#22)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T14:47:22Z"
+  created_at: "2027-01-01T14:47:34Z"
