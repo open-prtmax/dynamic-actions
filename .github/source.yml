@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/opsforge"
   repository_id: 1043611710
-  sha: "f5b2291fd22adf1febf2715954a3f9be534c81ce"
+  sha: "16d396ef5394fc93d74f3c6a7a65344e496e0e74"
   ref_type: "branch"
-  ref_name: "ci/mirror-parallel-6"
-  run_id: 53135211580
+  ref_name: "main"
+  run_id: 53135223026
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "ci(mirror): increase max-parallel from 4 to 6"
+  message: "ci(mirror): increase max-parallel from 4 to 6 (#45)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T11:58:46Z"
+  created_at: "2027-01-01T11:58:55Z"
