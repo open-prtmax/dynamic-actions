@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/labelix"
   repository_id: 1110430942
-  sha: "85bd51d9b7286f7441be511cf9ce1ef770f4e4c8"
-  ref_type: "tag"
-  ref_name: "v0.0.170"
-  run_id: 53126500744
+  sha: "fd8c8d8a4f434e0aa0297d57cb140ed75b61a60c"
+  ref_type: "branch"
+  ref_name: "fix/enhance-convert-timeout-main"
+  run_id: 53126511680
   run_attempt: 1
-  workflow: ".github/workflows/trigger-tag.yml"
+  workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
   message: "fix(middleware): extend request timeout to 10m for document conversion routes"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T10:36:12Z"
+  created_at: "2027-01-01T10:36:19Z"
