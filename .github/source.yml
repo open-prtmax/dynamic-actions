@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
-  sha: "3d35273564dad4d258b6ccfa6f6a2281c6bb60f3"
-  ref_type: "tag"
-  ref_name: "v0.1.17"
-  run_id: 53126540425
+  sha: "23b892ae2dd3cb3d8b804356dc0db4bafdf09a9e"
+  ref_type: "branch"
+  ref_name: "feat/14-sequoia"
+  run_id: 53139459591
   run_attempt: 1
-  workflow: ".github/workflows/trigger-tag.yml"
+  workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(middleware): extend request timeout to 10m for document conversion routes (#13)"
+  message: "feat(sequoia): send Pagify source keys and scope SHA1 document reuse"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T10:36:41Z"
+  created_at: "2027-01-01T12:37:34Z"
