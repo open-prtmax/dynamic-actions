@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/coreprint-server"
   repository_id: 1411090934
-  sha: "b48db4166cd50ce3c23a3ea328eab52ba454bb5a"
-  ref_type: "tag"
-  ref_name: "v0.1.16"
-  run_id: 53121094164
+  sha: "fa25410cb112f32ce184a9d6bdfcefb35e30236e"
+  ref_type: "branch"
+  ref_name: "fix/enhance-convert-timeout"
+  run_id: 53126514145
   run_attempt: 1
-  workflow: ".github/workflows/trigger-tag.yml"
+  workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(enhance): skip legacy allow_hosts check in pagify mode (#12)"
+  message: "fix(middleware): extend request timeout to 10m for document conversion routes"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-01T09:44:59Z"
+  created_at: "2027-01-01T10:36:18Z"
