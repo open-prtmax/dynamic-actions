@@ -2,16 +2,16 @@ schema_version: 2
 source:
   repository: "prtmax/xprint"
   repository_id: 925960458
-  sha: "3e251da5a1e4bace623d957a2095fdd3d41fbae0"
+  sha: "fe80d07d390323df41b8df06bfd600c8acc1916e"
   ref_type: "branch"
-  ref_name: "fix/ci-macos-runner"
-  run_id: 53252690630
+  ref_name: "main"
+  run_id: 53256546943
   run_attempt: 1
   workflow: ".github/workflows/trigger-branch.yml"
 execution_repository: "open-prtmax/dynamic-actions"
 policy: null
 commit:
-  message: "fix(ci): split macOS check job for self-hosted runner routing"
+  message: "fix(ci): split macOS check job for self-hosted runner routing (#14)"
   authors: ["0xfe10"]
 dispatch:
-  created_at: "2027-01-02T05:13:10Z"
+  created_at: "2027-01-02T05:52:06Z"
