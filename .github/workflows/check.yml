@@ -1,83 +1,116 @@
 name: '[xprint] Check'
-
-on:
+'on':
   push:
     branches:
-      - '**'
-
+    - '**'
 jobs:
-  check:
-    name: Check
-    strategy:
-      matrix:
-        os:
-          - windows-latest
-          - macos-latest
-    runs-on: ${{ matrix.os }}
+  dyn-select-macos-runner:
+    name: Select macOS Runner
+    runs-on: ubuntu-slim
+    timeout-minutes: 2
+    outputs:
+      use-self-hosted: ${{ steps.select.outputs.use-self-hosted }}
+      self-hosted-runs-on: ${{ steps.select.outputs.self-hosted-runs-on }}
+      selected: ${{ steps.select.outputs.selected }}
     steps:
-      - uses: actions/checkout@v6
-      - name: Checkout
-        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
-        with:
-          repository: prtmax/xprint
-          token: '${{ secrets.GH_TOKEN_0XFE10 }}'
+    - id: select
+      uses: repotea-workspace/kangumi/github-actions/select-runner@main
+      with:
+        org: ${{ github.repository_owner }}
+        token: ${{ secrets.RUNNER_PROBE_TOKEN }}
+        prefer: '["self-hosted","macOS","ARM64","fern"]'
+        fallback: macos-latest
+        mode: online
+  check-windows:
+    name: Check (windows-latest)
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v6
+    - name: Checkout
+      uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+      with:
+        repository: prtmax/xprint
+        token: ${{ secrets.GH_TOKEN_0XFE10 }}
+    - name: Setup Flutter SDK
+      uses: flutter-actions/setup-flutter@v5.1
+      with:
+        channel: stable
+    - name: Setup Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v1
+      with:
+        toolchain: stable
+    - name: Test deps
+      run: 'rustc --version
 
-      - name: Setup Flutter SDK
-        uses: flutter-actions/setup-flutter@v5.1
-        with:
-          channel: stable
-          #version: 3.24.4
+        cargo --version
 
-      - name: Setup Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          toolchain: stable
+        flutter --version
 
-      - name: Test deps
-        run: |
-          rustc --version
-          cargo --version
-          flutter --version
+        '
+    - name: Check xprint
+      working-directory: xprint/rust
+      run: cargo b --release
+    - name: Check bxprint_flutter
+      working-directory: wrapper/bxprint_flutter/example
+      run: 'flutter pub get
 
-      # - name: Setup git credential
-      #   run: |
-      #     git config --global credential.helper store
-      #     echo 'https://${{ secrets.GITLAB_TOKEN }}@gitlab.com' > ~/.git-credentials
+        flutter build windows
 
-      - name: Check xprint
-        working-directory: xprint/rust
-        run: cargo b --release
+        '
+  check-macos:
+    name: Check (macOS)
+    runs-on: ${{ needs.dyn-select-macos-runner.outputs.use-self-hosted == 'true' && fromJson(needs.dyn-select-macos-runner.outputs.self-hosted-runs-on) || 'macos-26-intel' }}
+    steps:
+    - uses: actions/checkout@v6
+    - name: Checkout
+      uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+      with:
+        repository: prtmax/xprint
+        token: ${{ secrets.GH_TOKEN_0XFE10 }}
+    - name: Setup Flutter SDK
+      uses: flutter-actions/setup-flutter@v5.1
+      with:
+        channel: stable
+    - name: Setup Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v1
+      with:
+        toolchain: stable
+    - name: Test deps
+      run: 'rustc --version
 
-      - name: Check bxprint_flutter
-        working-directory: wrapper/bxprint_flutter/example
-        if: matrix.os == 'windows-latest'
-        run: |
-          flutter pub get
-          flutter build windows
+        cargo --version
 
-      - name: Check bxprint_flutter
-        working-directory: wrapper/bxprint_flutter/example
-        if: matrix.os == 'macos-latest'
-        run: |
-          flutter pub get
-          flutter build macos
+        flutter --version
 
+        '
+    - name: Check xprint
+      working-directory: xprint/rust
+      run: cargo b --release
+    - name: Check bxprint_flutter
+      working-directory: wrapper/bxprint_flutter/example
+      run: 'flutter pub get
+
+        flutter build macos
+
+        '
+    needs:
+    - dyn-select-macos-runner
   notify:
     name: Notify failure
     runs-on: ubuntu-latest
     needs:
-      - check
+    - check-windows
+    - check-macos
     if: ${{ always() && contains(needs.*.result, 'failure') }}
     steps:
-      - uses: actions/checkout@v6
-      - name: Checkout
-        uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
-        with:
-          repository: prtmax/xprint
-          token: '${{ secrets.GH_TOKEN_0XFE10 }}'
-
-      - uses: repotea-workspace/kangumi/github-actions/tepusher@main
-        with:
-          template: .maintain/notify/check-failed.md
-          token: ${{ secrets.WEPLUSBOT_TOKEN }}
-          receiver: "#d8bb7fbacf0849f1bb7fcc89a878a1a0"
+    - uses: actions/checkout@v6
+    - name: Checkout
+      uses: repotea-workspace/kangumi/github-actions/clone-dyn@main
+      with:
+        repository: prtmax/xprint
+        token: ${{ secrets.GH_TOKEN_0XFE10 }}
+    - uses: repotea-workspace/kangumi/github-actions/tepusher@main
+      with:
+        template: .maintain/notify/check-failed.md
+        token: ${{ secrets.WEPLUSBOT_TOKEN }}
+        receiver: '#d8bb7fbacf0849f1bb7fcc89a878a1a0'
